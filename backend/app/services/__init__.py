@@ -22,6 +22,7 @@ from app.services.penalty import PenaltyService
 from app.services.history import HistoryService
 from app.services.batch import BatchService
 from app.services.report import ReportService
+from app.services.revaluation_receipt import RevaluationReceiptService
 
 SERVICES: dict[str, BaseModuleService] = {
     "contract": ContractService(),
@@ -44,6 +45,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "history": HistoryService(),
     "batch": BatchService(),
     "report": ReportService(),
+    "revaluation_receipt": RevaluationReceiptService(),
 }
 
 

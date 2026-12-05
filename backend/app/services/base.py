@@ -15,6 +15,7 @@ class BaseModuleService:
     ACTION_RULES: dict[str, str] = {}
     NEGATIVE_ACTIONS: list[str] = []
     ACTION_HOLD = None
+    TRANSACTION_MODULES: tuple[str, ...] = ()
 
     def list_entries(
         self,
@@ -45,7 +46,8 @@ class BaseModuleService:
         return store.find(self.MODULE, entry_id)
 
     def create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
-        with store.edit(self.MODULE):
+        modules = (self.MODULE, *self.TRANSACTION_MODULES)
+        with store.edit(*modules):
             return self._create_entry(values)
 
     def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
@@ -66,7 +68,8 @@ class BaseModuleService:
         return entry, []
 
     def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
-        with store.edit(self.MODULE):
+        modules = (self.MODULE, *self.TRANSACTION_MODULES)
+        with store.edit(*modules):
             return self._run_action(entry_id, action)
 
     def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
@@ -76,6 +79,9 @@ class BaseModuleService:
         target = self.ACTION_RULES.get(action)
         if target is None:
             return None, f"动作「{action}」不属于{self.MODULE}可执行范围"
+        blocked = self.check_action(entry, action)
+        if blocked:
+            return None, blocked
         hold = self.ACTION_HOLD
         if hold and action == hold['action']:
             field = hold['match_field']
@@ -112,3 +118,7 @@ class BaseModuleService:
 
     def after_action(self, entry, action):
         pass
+
+    def check_action(self, entry, action) -> str | None:
+        """返回拒绝原因；返回 None 表示放行。"""
+        return None
